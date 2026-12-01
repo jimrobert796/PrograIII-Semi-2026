@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CRUD - Academico - Python</title>
+  <title>CRUD - Conversor de Grados - Python</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
     crossorigin="anonymous" referrerpolicy="no-referrer" />
   <!-- CSS -->
@@ -20,7 +20,7 @@
 <body>
   <nav class="navbar navbar-expand-lg bg-body-tertiary">
     <div class="container-fluid">
-      <a class="navbar-brand" href="#">::.. SISTEMA ACADEMICO ..::</a>
+      <a class="navbar-brand" href="#">::.. Conversor de grados ..::</a>
       <div class="collapse navbar-collapse" id="mnxAcademica">
         <div class="navbar-nav">
 
@@ -37,12 +37,30 @@
         <div class="card-body">
           <form id="frmConversor">
             <div class="mb-3">
-              <label for="txtGradosCelsius" class="form-label">Celsius</label>
-              <input type="number" class="form-control" id="txtGradosCelsius" required>
+              <label for="txtValor" class="form-label">Valor</label>
+              <input type="number" step="any" class="form-control" id="txtValor" required>
+            </div>
+            <div class="row mb-3">
+              <div class="col">
+                <label for="selDesde" class="form-label">De</label>
+                <select class="form-select" id="selDesde">
+                  <option value="C" selected>Celsius (°C)</option>
+                  <option value="F">Fahrenheit (°F)</option>
+                  <option value="K">Kelvin (K)</option>
+                </select>
+              </div>
+              <div class="col">
+                <label for="selHasta" class="form-label">A</label>
+                <select class="form-select" id="selHasta">
+                  <option value="C">Celsius (°C)</option>
+                  <option value="F" selected>Fahrenheit (°F)</option>
+                  <option value="K">Kelvin (K)</option>
+                </select>
+              </div>
             </div>
             <div class="mb-3">
-              <h3><span id="lblGradosFahrenheit" class="badge text-bg-light">Fahrenheit: 0</span></h3>
-            </div>
+              <h3><span id="lblResultado" class="badge text-bg-warning">Resultado: 0</span></h3>
+              
             <button type="submit" class="btn btn-primary">Convertir</button>
           </form>
         </div>
@@ -59,11 +77,15 @@
   <!-- JavaScript -->
   <script src="//cdn.jsdelivr.net/npm/alertifyjs@1.14.0/build/alertify.min.js"></script>
   <script>
+    const SIMBOLO = { C: '°C', F: '°F', K: 'K' };
+
     document.addEventListener("DOMContentLoaded", event => {
       frmConversor.addEventListener('submit', async e => {
         e.preventDefault();
         let datos = {
-          celsius: txtGradosCelsius.value
+          valor: txtValor.value,
+          desde: selDesde.value,
+          hasta: selHasta.value
         };
         let respuesta = await fetch('http://localhost:3000', {
           method: 'POST',
@@ -71,9 +93,16 @@
             'Content-Type': 'application/json'
           },
           body: JSON.stringify(datos)
-        }),
-          resp = await respuesta.json();
-        lblGradosFahrenheit.innerHTML = `Fahrenheit: ${resp.grados}`;
+        });
+        const resp = await respuesta.json();
+        if (!respuesta.ok) {
+          alertify.error(resp.error || 'Error en la conversion');
+          return;
+        }
+        lblResultado.innerHTML = `Resultado: ${resp.resultado} ${SIMBOLO[resp.hasta] || ''}`;
+        lblCelsius.innerHTML = `Celsius: ${resp.celsius} °C`;
+        lblGradosFahrenheit.innerHTML = `Fahrenheit: ${resp.fahrenheit} °F`;
+        lblGradosKelvin.innerHTML = `Kelvin: ${resp.kelvin} K`;
       })
     });
   </script>
